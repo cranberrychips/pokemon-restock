@@ -25,6 +25,7 @@ require('dotenv').config();
 const config  = require('./config');
 const discord = require('./notifiers/discord');
 const email   = require('./notifiers/email');
+const ntfy    = require('./notifiers/ntfy');
 
 // ── Channel registry ──────────────────────────────────────────────────────────
 
@@ -33,6 +34,11 @@ const CHANNELS = {
     label:   'Discord',
     enabled: () => !!config.discord.webhookUrl,
     send:    (products) => discord.sendDiscordNotification(products),
+  },
+  ntfy: {
+    label:   'ntfy',
+    enabled: () => !!process.env.NTFY_TOPIC,
+    send:    (products) => ntfy.sendNtfyNotification(products),
   },
   email: {
     label:   'Email',
@@ -135,6 +141,14 @@ async function notifyCritical(queueEvent) {
       email.sendQueueAlertEmail(queueEvent)
         .then(r => ({ key: 'email', result: r }))
         .catch(err => ({ key: 'email', result: { sent: false, error: err.message } })),
+    );
+  }
+
+  if (process.env.NTFY_TOPIC) {
+    tasks.push(
+      ntfy.sendQueueAlert(queueEvent)
+        .then(r => ({ key: 'ntfy', result: r }))
+        .catch(err => ({ key: 'ntfy', result: { sent: false, error: err.message } })),
     );
   }
 

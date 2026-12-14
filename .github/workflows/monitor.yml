@@ -2,7 +2,7 @@ name: Pokemon TCG Restock Monitor
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       init:
@@ -28,7 +28,8 @@ jobs:
 
     env:
       # Notification routing
-      NOTIFY_CHANNELS:     ${{ vars.NOTIFY_CHANNELS || 'discord' }}
+      NOTIFY_CHANNELS:     ${{ vars.NOTIFY_CHANNELS || 'discord,ntfy' }}
+      NTFY_TOPIC:          ${{ vars.NTFY_TOPIC || 'pkmn-891b15d342' }}
       DISCORD_MENTION:     ${{ vars.DISCORD_MENTION || '<@519659187182108698>' }}
 
       # Discord
@@ -61,7 +62,7 @@ jobs:
       BN_ENABLED:          ${{ vars.BN_ENABLED           || 'false' }}
       PC_ENABLED:          ${{ vars.PC_ENABLED           || 'true' }}
       PC_COOKIE:           ${{ secrets.PC_COOKIE }}
-      PC_WATCH_URLS:       ${{ vars.PC_WATCH_URLS }}
+      PC_WATCH_URLS:       ${{ vars.PC_WATCH_URLS || 'https://www.pokemoncenter.com/product/10-10739-112,https://www.pokemoncenter.com/product/10-10728-117,https://www.pokemoncenter.com/product/10-10740-108' }}
       PC_QUEUEIT_IDS:      ${{ vars.PC_QUEUEIT_IDS }}
       PC_QUEUE_MENTION_EVERYONE: ${{ vars.PC_QUEUE_MENTION_EVERYONE || 'false' }}
 
